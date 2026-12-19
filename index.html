@@ -62,6 +62,7 @@
   .card .t{font-family:"Bodoni Moda",serif;font-size:19px}
   .card .s{font-size:12px;color:var(--muted);white-space:nowrap}
   .card .d{font-size:12.5px;color:var(--muted)}
+  .card .d .pr{color:inherit;filter:brightness(1.6)}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6fae6a;margin-right:6px;vertical-align:1px}
   .dot.sold{background:#b0453b}.dot.nfs{background:var(--muted)}
 
@@ -277,7 +278,7 @@
       <h2>Buying <i>art</i></h2>
     </div>
     <div>
-      <details><summary>How do I buy a painting?</summary><p>Tap any work, then "Inquire about this piece." Every work lists its price. Send the title in a direct message to confirm availability, shipping and next steps.</p></details>
+      <details><summary>How do I buy a painting?</summary><p>Every work lists its price under the image. Tap a work, then "Inquire about this piece" to email the studio with the title filled in, and we will confirm availability, shipping and next steps.</p></details>
       <details><summary>Are these originals?</summary><p>Yes. Every painting is an original, one of a kind work on canvas, signed by the artist. A signed certificate of authenticity is available with each purchase.</p></details>
       <details><summary>Can I see a piece in person?</summary><p>Private viewings can be arranged in the Charlotte, NC area.</p></details>
       <details><summary>Do you ship?</summary><p>Yes. Works can be shipped or delivered locally. Shipping is quoted based on size and destination.</p></details>
@@ -340,7 +341,7 @@
       <dl class="meta" id="vMeta"></dl>
       <div class="desc" id="vDesc"></div>
       <div class="acts">
-        <a class="btn solid" href="https://www.instagram.com/sullivanprewitt/" target="_blank" rel="noopener">Inquire about this piece</a>
+        <a class="btn solid" id="vInq" href="mailto:studio@sullivanprewitt.com">Inquire about this piece</a>
         <button class="btn" id="vCopy">Copy inquiry message</button>
       </div>
       <div class="note" id="vNote"></div>
@@ -418,7 +419,7 @@ function render(f="all"){
     const b=document.createElement('button');b.className='card';b.dataset.i=i;
     b.innerHTML=`<div class="ph"><img src="art/thumb/${w.id}.jpg" alt="${w.title} by S. Sullivan Prewitt, ${w.medium}" loading="lazy" width="640"></div>
       <div class="cap"><span class="t">${w.title}${w.glow?'<span class="glowtag">Glows</span>':''}</span><span class="s">${w.size}</span></div>
-      <div class="d"><span class="dot ${dotClass(w.status)}"></span>${w.status} · ${w.year}</div>`;
+      <div class="d"><span class="dot ${dotClass(w.status)}"></span>${w.status} · ${w.year}${w.price?` · <span class="pr">${w.price}</span>`:''}</div>`;
     b.onclick=()=>openWork(i);grid.appendChild(b);
   });
 }
@@ -442,6 +443,7 @@ function openWork(i,fromHash){
   document.getElementById('vMeta').innerHTML=`<dt>Year</dt><dd>${w.year}</dd><dt>Medium</dt><dd>${w.medium}</dd><dt>Size</dt><dd>${w.size}</dd><dt>Status</dt><dd><span class="dot ${dotClass(w.status)}"></span>${w.status}</dd><dt>Price</dt><dd>${w.price}</dd><dt>Edition</dt><dd>Original, signed by the artist</dd>`;
   document.getElementById('vDesc').innerHTML=w.desc.map(p=>`<p>${p}</p>`).join('');
   document.getElementById('vNote').textContent="";
+  document.getElementById('vInq').href=`mailto:studio@sullivanprewitt.com?subject=${encodeURIComponent('Inquiry: '+w.title)}&body=${encodeURIComponent(`Hi, I'm interested in "${w.title}" (${w.size}, ${w.price}). Is it still available?`)}`;
   view.classList.add('open');view.scrollTop=0;document.body.style.overflow='hidden';
   if(!fromHash){const h='#'+w.id;try{if(wasOpen){history.replaceState({w:1},'',h)}else{history.pushState({w:1},'',h);pushed=true}}catch(e){}}
   document.title=`${w.title} — S. Sullivan Prewitt`;
@@ -459,7 +461,7 @@ view.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouch
 document.getElementById('vCopy').onclick=async()=>{
   const w=WORKS[cur],msg=`Hi! I'm interested in "${w.title}" (${w.size}). Is it still available?`;
   const note=document.getElementById('vNote');
-  try{await navigator.clipboard.writeText(msg);note.textContent="Copied. Paste it into a DM to @sullivanprewitt."}
+  try{await navigator.clipboard.writeText(msg);note.textContent="Copied. Email it to studio@sullivanprewitt.com or DM @sullivanprewitt."}
   catch(e){note.textContent=msg}
 };
 
